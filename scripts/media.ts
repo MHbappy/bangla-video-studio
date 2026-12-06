@@ -76,6 +76,14 @@ export const grayFrame = (file: string, atSec: number, w = 160, h = 90): Buffer 
     maxBuffer: 16 * 1024 * 1024,
   });
 
+// from–to সেকেন্ডের সব ফ্রেম, w×h RGB (প্রতি ফ্রেম w*h*3 বাইট, পরপর) — npm run track কাগজ/বোর্ড খুঁজতে
+export const rgbFrames = (file: string, fromSec: number, toSec: number, w: number, h: number): Buffer =>
+  execFileSync(
+    process.execPath,
+    [cli, "ffmpeg", "-v", "error", "-ss", String(fromSec), "-i", file, "-t", String(Math.max(0.05, toSec - fromSec)), "-s", `${w}x${h}`, "-pix_fmt", "rgb24", "-c:v", "rawvideo", "-f", "image2pipe", "-"],
+    { maxBuffer: 1024 * 1024 * 1024 },
+  );
+
 // লাউডনেস মাস্টারিং (YouTube/Facebook স্ট্যান্ডার্ড ~ -14 LUFS), দুই-পাস — ভিডিও অপরিবর্তিত কপি হয়
 import { spawnSync } from "node:child_process";
 // একটা ফাইলের integrated loudness (LUFS) — অডিও না থাকলে / নীরব হলে null

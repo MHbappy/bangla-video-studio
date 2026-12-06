@@ -189,6 +189,24 @@ edit.shots.forEach((s, i) => {
   } else if (s.punch || s.zoom) warns.push(`${tag}: punch/zoom শুধু aroll / aroll+gfx-এ কাজ করে`);
 
   if (shot.gfx) checkGfx(shot.gfx, tag, GFX_OVERLAY.includes(s.layout));
+  // PaperNote: npm run track-এর কাগজের কোণাগুলো শটের সাথে জুড়ে দিই (শটের শুরু থেকে ফ্রেম গুনে)
+  if (shot.gfx?.scene === "PaperNote") {
+    const g = shot.gfx;
+    if (!String(g.text ?? "").trim()) errors.push(`${tag}: PaperNote-এ "text" দিতে হবে (লাইন ভাঙতে \\n)`);
+    if (GFX_OVERLAY.includes(s.layout)) {
+      const name = typeof g.track === "string" ? g.track : "paper";
+      const file = vpath(slug, "work", `track-${name}.json`);
+      if (!existsSync(file)) errors.push(`${tag}: PaperNote-এর ট্র্যাক নেই — আগে: npm run track -- ${slug} --from <s> --to <s>${name === "paper" ? "" : ` --name ${name}`}`);
+      else {
+        const t = readJson<{ fps: number; from: number; quads: number[][] }>(file);
+        const shotStart = Math.round((shot.startMs / 1000) * project.fps);
+        const shotEnd = Math.round((shot.endMs / 1000) * project.fps);
+        if (t.fps !== project.fps) errors.push(`${tag}: ট্র্যাক ${t.fps}fps, ভিডিও ${project.fps}fps — আবার npm run track চালান`);
+        else if (t.from + t.quads.length <= shotStart || t.from >= shotEnd) errors.push(`${tag}: কাগজের ট্র্যাক (${(t.from / t.fps).toFixed(1)}s–${((t.from + t.quads.length) / t.fps).toFixed(1)}s) এই শটের বাইরে`);
+        else shot.gfx = { ...g, track: { start: t.from - shotStart, quads: t.quads } };
+      }
+    }
+  }
   const dur = (shot.endMs - shot.startMs) / 1000;
   if (dur < 1) warns.push(`${tag}: মাত্র ${dur.toFixed(1)}s — চোখে ঝাঁকুনি লাগতে পারে`);
   if (["motion", "motion+aroll"].includes(s.layout) && dur < 2.5) warns.push(`${tag}: মোশন ${dur.toFixed(1)}s — পড়ার সময় কম`);

@@ -3,7 +3,7 @@
 export const LAYOUTS = ["aroll", "aroll+gfx", "broll", "split", "pip", "motion", "motion+aroll", "endscreen"] as const;
 export type Layout = (typeof LAYOUTS)[number];
 
-export const SCENES = ["TitleCard", "ChapterCard", "BulletList", "StatCard", "LowerThird", "CTA", "Callout", "Compare", "Offer", "SpecTable", "Review", "Timer"] as const;
+export const SCENES = ["TitleCard", "ChapterCard", "BulletList", "StatCard", "LowerThird", "CTA", "Callout", "Compare", "Offer", "SpecTable", "Review", "Timer", "PaperNote"] as const;
 export type SceneName = (typeof SCENES)[number];
 
 export const MOVES = ["none", "slowZoomIn", "slowZoomOut", "panLeft", "panRight"] as const;

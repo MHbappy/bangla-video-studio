@@ -82,6 +82,21 @@ export const Edit: React.FC<VideoProps & { transparent?: boolean }> = ({ project
       const at = mapPoint(Number(s.gfx.x ?? 50), Number(s.gfx.y ?? 50), s, project, W, H, focus);
       return at ? { ...s.gfx, ...at } : undefined;
     }
+    if (s.gfx.scene === "PaperNote" && s.gfx.track && typeof s.gfx.track === "object") {
+      // কাগজের চার কোণা প্রতি ফ্রেমে — এই ফ্রেমের আকারে (Shorts/feed) সরিয়ে আনি; কাটা পড়লে সেই ফ্রেমে লেখা নেই
+      const t = s.gfx.track as { start: number; quads: (number[] | null)[] };
+      const quads = t.quads.map((q) => {
+        if (!q) return null;
+        const out: number[] = [];
+        for (let i = 0; i < 8; i += 2) {
+          const at = mapPoint(q[i], q[i + 1], s, project, W, H, focus);
+          if (!at) return null;
+          out.push(at.x, at.y);
+        }
+        return out;
+      });
+      return { ...s.gfx, track: { start: t.start, quads } };
+    }
     if (s.gfx.scene === "LowerThird" && typeof s.gfx.y === "number") {
       // কার্ডের নিচের প্রান্ত ফুটেজের একই জায়গায়; ফ্রেমের বাইরে পড়লে নিজের ডিফল্ট জায়গায়
       const at = mapPoint(50, s.gfx.y, s, project, W, H, focus);

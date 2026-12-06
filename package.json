@@ -20,9 +20,11 @@
     "frame": "tsx scripts/frame.ts",
     "demo": "tsx scripts/demo.ts",
     "ui": "tsx scripts/ui.ts",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "track": "tsx scripts/track.ts"
   },
   "dependencies": {
+    "@fontsource/atma": "5.3.0",
     "@fontsource/hind-siliguri": "5.3.0",
     "@remotion/cli": "4.0.539",
     "@remotion/fonts": "4.0.539",

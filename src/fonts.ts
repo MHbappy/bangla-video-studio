@@ -16,3 +16,11 @@ for (const [url, weight, range] of [
 ] as const) {
   loadFont({ family: FONT_FAMILY, url, weight, ...(range ? { unicodeRange: range } : {}) });
 }
+
+// হাতে লেখার মতো (কাগজে কলমে লেখা নাম — PaperNote)
+import h600 from "@fontsource/atma/files/atma-bengali-600-normal.woff2";
+import hl600 from "@fontsource/atma/files/atma-latin-600-normal.woff2";
+
+export const HAND_FONT = "Atma";
+loadFont({ family: HAND_FONT, url: h600, weight: "600", unicodeRange: BENGALI });
+loadFont({ family: HAND_FONT, url: hl600, weight: "600" });

@@ -1,6 +1,6 @@
 ---
 name: bangla-video-edit-plan
-description: Write or revise the shot-by-shot edit plan (edit.json) for a bangla-video-studio video — choosing A-roll, B-roll, split, PiP and motion graphics per line of the transcript like a senior editor. Use for "edit plan বানাও", "শট বদলাও", "add B-roll / motion here".
+description: Write or revise the shot-by-shot edit plan (edit.json) for a bangla-video-studio video — choosing A-roll, B-roll, split, PiP and motion graphics per line of the transcript like a senior editor. Use for "edit plan বানাও", "শট বদলাও", "add B-roll / motion here", and for the thumbnail and the Facebook post caption ("থাম্বনেইল বানাও", "ক্যাপশন / ডেসক্রিপশন লেখো").
 ---
 
 # Bangla video edit plan
@@ -89,6 +89,7 @@ Shot options: `broll: "name"` or `{ "file", "from": sec, "move": "slowZoomIn|slo
 | `SpecTable` | rows[{label,value}], title? | right panel, ≤ 5 rows | specification sheet, ≤ 7 rows |
 | `Review` | quote, name?, role?, rating? (1–5) | right panel: quote, stars, name | customer quote, centred |
 | `Timer` | label?, doneText?, start? (s), stopAt? (s, default shot end − 1.2), bangla? | stopwatch pill at the top: counts ০০:০০ up from the shot start, stops with "✓ done" | big centred stopwatch |
+| `PaperNote` | text (`\n` = new line), track? (default `"paper"`), size? (1) | handwritten ink on a blank paper/board **in the footage**, following it as the camera moves — first run `npm run track -- <slug> --from s --to s` (finds the white paper each frame, stops at the cut) | a sheet of paper with the text |
 
 ## Editing craft (follow these)
 **Structure**
@@ -190,3 +191,20 @@ Requests like "শট ৭ split করো", "১:২০-এ মুখ দেখ�
 
 ## Thumbnail
 When asked ("থাম্বনেইল বানাও"): run `npm run thumbs -- <slug>` if `output/thumbs/` is empty, look at the candidate frames (Read the jpgs), pick the one with a clear face and expression unless the user named one, then `npm run thumbs -- <slug> --pick N --title "…" [--sub "…"] [--side left|right]`. Title: 2–5 words, the promise or the number, not the video title; wrap the 1–2 key words in `*…*` for the brand colour. `--side` = the side for text, opposite the face. Read `output/thumbnail.jpg` and check the face isn't covered before reporting.
+
+## Facebook post caption
+When asked ("ক্যাপশন / ডেসক্রিপশন / Facebook post লেখো"), and by default together with the thumbnail for a marketing video: write `media/videos/<slug>/output/facebook.txt` — plain UTF-8 text the user pastes above the video on Facebook (Reels or feed). No Markdown: Facebook shows `*` and `#` headings literally.
+
+**Sources — facts only from these:** `transcript.json` (the speaker's words), `notes.md`, and `media/library/brand/brand.json` (+ the video's `edit.json` `brand` override) for the brand name, website (`social` → `web`), WhatsApp / `phone`, Facebook page. Never invent a deadline, stock claim, delivery promise, warranty, discount % that the speaker didn't give (a % worked out from both prices is fine, rounded down), or a customer quote. If a contact detail is empty in `brand.json`, leave that line out and say so in the report.
+
+**Structure (Bangla, the speaker's tone; Latin script for product/brand names like the captions):**
+1. **Hook — first 1–2 lines, ≤ 125 characters** (Facebook cuts the rest behind "See more"): the video's own hook or promise, re-phrased as a question or bold claim. At most one emoji.
+2. **2–3 short lines** on the problem it solves / why it's better, from the transcript.
+3. **Details** — one line per fact, each starting with `✅`: material, size, design, installation, what the buyer personalises (name, title, address), what's in the box. Only what was said.
+4. **Price:** `💰 নিয়মিত দাম ৳২,০০০ — অফারে মাত্র ৳১,২০০` (Bangla digits with ৳; no strikethrough, Facebook can't show it).
+5. **How to order:** `🛒 অর্ডার করুন: <website>` · `📞 WhatsApp: <number>` from `brand.json`, plus the after-order step if the speaker said it ("অর্ডারের পর আমাদের প্রতিনিধি যোগাযোগ করে …"). Write the website as plain text (`upoharlab.com`) — "link নিচে" in the video means this line.
+6. **Hashtags:** 4–7 on the last line — the brand (`#UpoharLab`), the product in Bangla and English (`#নামপ্লেট` `#Nameplate`), the material or use (`#AcrylicNameplate` `#HomeDecor`), the country (`#Bangladesh`). No spaces inside a tag.
+
+Keep it 600–1,100 characters for the post, emoji 4–7 in all, a blank line between blocks. Then add, after a line `———— ছোট ভার্সন (Reels / Story) ————`, a 1–2 line version (hook + price + website) with 3 hashtags.
+
+Report: the hook line, the character count, and any fact or contact detail you left out because it wasn't in the sources.
