@@ -16,6 +16,7 @@
 | ৭ রেন্ডার | কমান্ড | `npm run render -- <slug> [--format main\|shorts\|feed\|graphics\|all — কয়েকটা: `main,feed`] [--from s --to s] [--fast]` |
 | ৮ থাম্বনেইল | Claude | `npm run thumbs -- <slug>` → ফ্রেম বেছে `--pick N --title "…"` (Skill **bangla-video-edit-plan**) |
 
+ব্যবহারকারীর স্থায়ী পছন্দ (আগে-এডিট করা ফুটেজ, গ্রাফিক্স শুধু দাম আর timer-এ, zoom/punch নেই, মিউজিক শোনা যাবে, শুধু Shorts) — Skill **bangla-video-edit-plan**-এর "standing preferences"; না বললেও মানবে। রেন্ডারের ঠিক আগে সবসময় `npm run plan` (ব্র্যান্ড/ফোন বদল তখনই ঢোকে)।
 "নতুন ভিডিও প্রসেস করো" → ১–৫ নিজে চালাবে (লেখা না থাকলে ব্যবহারকারীর কাছে SRT/VTT চাইবে), তারপর রিভিউয়ের জন্য থামবে। রেন্ডার দীর্ঘ — চালানোর আগে জানাবে।
 নতুন মোশন scene → Skill **remotion-scene-builder**।
 
@@ -34,7 +35,7 @@ B-roll/মিউজিকের নাম আগে ভিডিওর ফোল
 
 ## কোড মানচিত্র
 - `src/main/Edit.tsx` — Main/Vertical/Graphics তিনটার রেন্ডারার; `geometry.ts` — লেআউটের জায়গা (১৬:৯ ও ৯:১৬)
-- `src/scenes/` — TitleCard, ChapterCard, BulletList, StatCard, LowerThird, CTA, Callout, Compare, Offer (আগের দাম কেটে নতুন দাম), SpecTable, Review
+- `src/scenes/` — TitleCard, ChapterCard, BulletList, StatCard, LowerThird, CTA, Callout, Compare, Offer (আগের দাম কেটে নতুন দাম), SpecTable, Review, Timer (স্টপওয়াচ — "timer চালু … done")
 - `src/theme.ts` — ব্র্যান্ড; `src/timeline-types.ts` — edit/timeline স্কিমা
 - `scripts/` — পাইপলাইন; `docs/` — ব্যবহারকারীর গাইড
 

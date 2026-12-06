@@ -3,7 +3,7 @@
 export const LAYOUTS = ["aroll", "aroll+gfx", "broll", "split", "pip", "motion", "motion+aroll", "endscreen"] as const;
 export type Layout = (typeof LAYOUTS)[number];
 
-export const SCENES = ["TitleCard", "ChapterCard", "BulletList", "StatCard", "LowerThird", "CTA", "Callout", "Compare", "Offer", "SpecTable", "Review"] as const;
+export const SCENES = ["TitleCard", "ChapterCard", "BulletList", "StatCard", "LowerThird", "CTA", "Callout", "Compare", "Offer", "SpecTable", "Review", "Timer"] as const;
 export type SceneName = (typeof SCENES)[number];
 
 export const MOVES = ["none", "slowZoomIn", "slowZoomOut", "panLeft", "panRight"] as const;
@@ -102,7 +102,8 @@ export type EditShot = {
 };
 
 export type MusicRef = { file: string; volume?: number; duck?: number; until?: string | number };
-export type MusicSection = { path: string; startMs: number; endMs: number; volume: number; duck: number };
+// gain = plan-এর লাউডনেস মিল (মিউজিক কথার তুলনায় সবসময় একই রকম শোনায়); volume-এর সাথে গুণ হয়
+export type MusicSection = { path: string; startMs: number; endMs: number; volume: number; duck: number; gain?: number };
 
 export type EditFile = {
   arollFocus?: string; // মুখ কোথায় (CSS object-position), যেমন "50% 35%"
@@ -144,6 +145,7 @@ export type Timeline = {
   arollFocus: string;
   feedFocus?: string;
   arollGrade?: Grade;
+  arollGain?: number; // A-roll-এর অডিও খুব জোরে হলে কমানো (plan মাপে); না থাকলে 1
   endScreenText?: string;
   captionStyle: CaptionStyle;
   captionPosition?: CaptionPosition;

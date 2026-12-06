@@ -6,7 +6,7 @@ import { gradeFilter } from "./BRoll";
 import { arollOnTop, arollRect, brollFits, lerpRect } from "./geometry";
 
 // A-roll পুরো ভিডিওতে একটাই — শুধু জায়গা/আকার/ক্রপ বদলায়, অডিও কখনো থামে না
-export const ARollLayer: React.FC<{ src: string; shots: TimelineShot[]; focus: string; grade?: Grade }> = ({ src, shots, focus, grade }) => {
+export const ARollLayer: React.FC<{ src: string; shots: TimelineShot[]; focus: string; grade?: Grade; volume?: number }> = ({ src, shots, focus, grade, volume = 1 }) => {
   const frame = useCurrentFrame();
   const { fps, width: W, height: H } = useVideoConfig();
   const f = (ms: number) => Math.round((ms / 1000) * fps);
@@ -53,6 +53,7 @@ export const ARollLayer: React.FC<{ src: string; shots: TimelineShot[]; focus: s
     >
       <OffthreadVideo
         src={staticFile(src)}
+        volume={volume}
         style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: focus, transform: `scale(${scale})`, transformOrigin: focus, filter: gradeFilter(grade) }}
       />
     </div>

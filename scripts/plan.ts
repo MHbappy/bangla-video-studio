@@ -1,5 +1,5 @@
 // npm run plan -- [slug]  — edit.json যাচাই → timeline.json (+ YouTube চ্যাপ্টার)
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   CAPTION_POSITION,
@@ -27,7 +27,8 @@ import {
 } from "../src/timeline-types";
 import { scanAssets } from "./assets";
 import { type CaptionLine, readJson, writeJson } from "./lib";
-import { LIBRARY, resolveSlug, vpath, webPath } from "./paths";
+import { measureLufs } from "./media";
+import { LIBRARY, MEDIA, resolveSlug, vpath, webPath } from "./paths";
 import { ensureSfx } from "./sfx";
 
 const slug = resolveSlug(process.argv[2]);
@@ -49,7 +50,7 @@ if (!Array.isArray(edit.shots) || !edit.shots.length) {
   console.error('✗ edit.json-এ "shots" তালিকা নেই/খালি');
   process.exit(1);
 }
-const project = readJson<{ durationInFrames: number; fps: number }>(vpath(slug, "project.json"));
+const project = readJson<{ durationInFrames: number; fps: number; aroll?: string }>(vpath(slug, "project.json"));
 const lines = existsSync(vpath(slug, "captions.json")) ? readJson<{ lines: CaptionLine[] }>(vpath(slug, "captions.json")).lines : [];
 const totalMs = Math.floor((project.durationInFrames / project.fps) * 1000);
 const assets = scanAssets(slug);
@@ -396,7 +397,40 @@ if (errors.length) {
   process.exit(1);
 }
 
-writeJson(vpath(slug, "timeline.json"), { arollFocus: edit.arollFocus ?? "50% 35%", feedFocus: edit.feedFocus, arollGrade: edit.arollGrade, endScreenText: es?.text, captionStyle, captionPosition, captionEmphasis: edit.captionEmphasis ?? true, sfx, music, brand, shots } satisfies Timeline);
+// লাউডনেস মিল: ফোন/ক্যামেরার অডিও কখনো খুব জোরে (−৫ LUFS), মিউজিক কখনো খুব আস্তে (−২৫) — তখন volume 0.12-এ মিউজিক শোনাই যায় না।
+// কথা −১৬ আর মিউজিক −১৪ LUFS ধরে volume/duck বানানো; তাই আগে দুটোকে সেই মাপে আনি (মাপ work/loudness.json-এ জমা থাকে)
+const VOICE_LUFS = -16;
+const MUSIC_LUFS = -14;
+const lufsCachePath = vpath(slug, "work", "loudness.json");
+const lufsCache: Record<string, number | null> = existsSync(lufsCachePath) ? readJson(lufsCachePath) : {};
+const lufsOf = (rel: string, maxSec?: number) => {
+  const file = path.join(MEDIA, rel);
+  if (!existsSync(file)) return null;
+  const st = statSync(file);
+  const key = `${rel}|${st.size}|${Math.round(st.mtimeMs)}${maxSec ? `|${Math.ceil(maxSec)}s` : ""}`;
+  if (!(key in lufsCache)) lufsCache[key] = measureLufs(file, maxSec);
+  return lufsCache[key];
+};
+const arollRel = webPath(vpath(slug, project.aroll ?? "aroll.mp4"));
+const voice = lufsOf(arollRel);
+// কথা শুধু কমাই (বাড়ালে clip হয়); শেষে মাস্টারিং পুরোটাকে −১৪-এ আনে
+const arollGain = voice !== null && voice > VOICE_LUFS ? Math.round(10 ** ((VOICE_LUFS - voice) / 20) * 1000) / 1000 : undefined;
+const voiceAfter = voice === null ? VOICE_LUFS : Math.min(voice, VOICE_LUFS);
+const audioNotes: string[] = [];
+if (voice !== null) audioNotes.push(`কথা ${voice.toFixed(1)} LUFS${arollGain ? ` → ×${arollGain}` : ""}`);
+for (const m of music ?? []) {
+  // প্রতিটা অংশ গানের শুরু থেকে বাজে — যতটুকু বাজবে শুধু ততটুকু মাপি (ক্রসফেডের বাড়তি ১ সেকেন্ডসহ)
+  const l = lufsOf(m.path, (m.endMs - m.startMs) / 1000 + 1);
+  if (l === null) continue;
+  // মিউজিক কথার সাথে একই দূরত্বে: কথা −১৬ হলে মিউজিক −১৪, কথা আরো আস্তে হলে মিউজিকও ততটা আস্তে
+  m.gain = Math.round(10 ** ((MUSIC_LUFS + (voiceAfter - VOICE_LUFS) - l) / 20) * 1000) / 1000;
+  audioNotes.push(`মিউজিক ${l.toFixed(1)} LUFS → ×${m.gain}`);
+  if (m.volume * m.gain > 1) warns.push(`music: ${path.basename(m.path)} খুব আস্তে — volume ${m.volume}-এ পুরোটা তোলা যাচ্ছে না (সর্বোচ্চ ১)`);
+}
+writeJson(lufsCachePath, lufsCache);
+for (const w of warns.splice(0)) console.warn(`⚠ ${w}`);
+
+writeJson(vpath(slug, "timeline.json"), { arollFocus: edit.arollFocus ?? "50% 35%", feedFocus: edit.feedFocus, arollGrade: edit.arollGrade, arollGain, endScreenText: es?.text, captionStyle, captionPosition, captionEmphasis: edit.captionEmphasis ?? true, sfx, music, brand, shots } satisfies Timeline);
 
 // YouTube চ্যাপ্টার: ChapterCard শটগুলো থেকে
 const hms = (ms: number) => {
@@ -420,6 +454,7 @@ if (brand)
   console.log(
     `\n  ব্র্যান্ড: ${brand.logo ? `লোগো (${brand.logo.position})` : "লোগো নেই"} · যোগাযোগ বার ${brand.bars.length}বার${brand.bars.length ? ` (${brand.bars.map((x) => `${sec(x.startMs)}s`).join(", ")})` : ""}`,
   );
+if (audioNotes.length) console.log(`  অডিও: ${audioNotes.join(" · ")}`);
 if (!showCaptions || !showGraphics)
   console.log(`\n  বন্ধ: ${[!showCaptions && "ক্যাপশন", !showGraphics && "মোশন গ্রাফিক্স + সাউন্ড ইফেক্ট"].filter(Boolean).join(" · ")}  (রিসোর্স ম্যানেজার → ব্র্যান্ড, বা edit.json-এ captions / graphics)`);
 console.log(`\n✓ ${shots.length}টা শট → timeline.json${chapters.length ? " · output/chapters.txt" : ""}`);

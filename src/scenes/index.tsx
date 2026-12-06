@@ -11,11 +11,12 @@ import { Offer } from "./Offer";
 import { Review } from "./Review";
 import { SpecTable } from "./SpecTable";
 import { StatCard } from "./StatCard";
+import { Timer } from "./Timer";
 import { TitleCard } from "./TitleCard";
 
 // নতুন scene বানালে এখানে আর src/timeline-types.ts-এর SCENES-এ নাম যোগ করুন
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const REGISTRY: Record<string, React.FC<any>> = { TitleCard, ChapterCard, BulletList, StatCard, LowerThird, CTA, Callout, Compare, Offer, SpecTable, Review };
+const REGISTRY: Record<string, React.FC<any>> = { TitleCard, ChapterCard, BulletList, StatCard, LowerThird, CTA, Callout, Compare, Offer, SpecTable, Review, Timer };
 
 export const Scene: React.FC<{ gfx: Gfx; mode: SceneMode }> = ({ gfx, mode }) => {
   const C = REGISTRY[gfx.scene];

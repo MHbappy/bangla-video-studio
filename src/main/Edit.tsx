@@ -92,7 +92,7 @@ export const Edit: React.FC<VideoProps & { transparent?: boolean }> = ({ project
 
   return (
     <AbsoluteFill style={{ background: transparent ? undefined : "#000" }}>
-      {!transparent && <ARollLayer src={`videos/${project.slug}/${project.aroll}`} shots={timeline.shots} focus={focus} grade={timeline.arollGrade} />}
+      {!transparent && <ARollLayer src={`videos/${project.slug}/${project.aroll}`} shots={timeline.shots} focus={focus} grade={timeline.arollGrade} volume={timeline.arollGain} />}
 
       {timeline.shots.map((s) => {
         const from = f(s.startMs);

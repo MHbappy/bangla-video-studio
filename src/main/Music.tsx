@@ -42,7 +42,7 @@ export const Music: React.FC<{ music: MusicSection[]; lines: CaptionLine[]; shot
                   extrapolateLeft: "clamp",
                   extrapolateRight: "clamp",
                 });
-                return m.volume * level * fade;
+                return Math.min(1, m.volume * (m.gain ?? 1) * level * fade);
               }}
             />
           </Sequence>

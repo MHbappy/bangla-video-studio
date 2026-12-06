@@ -24,6 +24,23 @@ Read `notes.md` and skim the whole transcript, then pick one and name it in the 
 
 `notes.md` decides when it names the type or the platform (YouTube / Facebook / Reels). If the platform isn't stated, plan so both work (no `endScreen`), and say so in the report.
 
+## The user's standing preferences — apply without being asked
+Learned from upohar-1 (Upohar Lab product ads). They outrank the craft rules below; `notes.md` or an explicit request for one video outranks them.
+- **Footage already edited.** The user usually brings a finished Reels cut: several clips (product, install, packing, office) with a voice-over and no talking head. Check by extracting a few stills from the A-roll before planning. If it is already edited:
+  - Every shot is `aroll`, or `aroll+gfx` where a graphic is allowed. Don't add B-roll on top.
+  - No `zoom`, no `punch`, and `"autoPunch": false`. The user saw them as unwanted effects.
+- **Graphics only at two beats.** Even when the brand graphics tick is off (`brand.json` `graphics: false`), the user wants motion graphics at exactly these places, so set `"graphics": true` in that video's `edit.json`:
+  1. **Price / offer** → `Offer` (old and new price, `badge` only if both prices are given) or `StatCard` for a single price.
+  2. **Timer / speed proof** ("timer চালু … done", "এক মিনিটে") → `Timer`. The shot runs from the "timer" line to the "done" line, so the stopwatch stops on "done".
+  - Nothing else: no `TitleCard`, `LowerThird`, `CTA`, `SpecTable` or `Callout`, unless the user asks for that video. If the video has neither beat, leave graphics off. If the user says "কোনো গ্রাফিক্স না", don't add any.
+- **Music must be clearly heard.** For a voice-over ad with continuous speech, use `"volume": 0.2, "duck": 0.5`. `npm run plan` matches loudness by itself, so check its `অডিও:` line, and report any ⚠ that the music is too quiet.
+- **Vertical footage inside a 16:9 file.** A 16:9 file with black bars left and right is really 9:16 footage. Then:
+  - Set `"arollFocus": "50% 50%"`. The 9:16 crop then lands exactly on the picture.
+  - Render `--format shorts`.
+  - Don't offer `feed` (4:5 keeps the black bars) or `main` (pillarboxed) unless asked.
+- **Brand settings are the user's.** Logo position, `verticalTop`, caption place and size, contact bar and phone live in `brand.json` (resource manager). Never change them to fit one video; use `edit.json` overrides only when asked. Run `npm run plan` again right before every render, because brand changes (such as a new phone number) only reach the video through `plan`.
+- **Before a render**, look at `npm run frame -- <slug> --shot N --format shorts` for the graphic shots and one plain shot. Then tell the user the render takes about 2 minutes, and run it.
+
 ## Output: `media/videos/<slug>/edit.json`
 ```json
 {
@@ -71,6 +88,7 @@ Shot options: `broll: "name"` or `{ "file", "from": sec, "move": "slowZoomIn|slo
 | `Offer` | price, was?, label?, badge?, sub? | right panel: old price struck through, new price pops | the offer, big: badge → product → ~~old~~ → new price → condition |
 | `SpecTable` | rows[{label,value}], title? | right panel, ≤ 5 rows | specification sheet, ≤ 7 rows |
 | `Review` | quote, name?, role?, rating? (1–5) | right panel: quote, stars, name | customer quote, centred |
+| `Timer` | label?, doneText?, start? (s), stopAt? (s, default shot end − 1.2), bangla? | stopwatch pill at the top: counts ০০:০০ up from the shot start, stops with "✓ done" | big centred stopwatch |
 
 ## Editing craft (follow these)
 **Structure**
@@ -95,7 +113,8 @@ Shot options: `broll: "name"` or `{ "file", "from": sec, "move": "slowZoomIn|slo
 - Keep gfx text short: list items ≤ 5 words, a title ≤ 7 words. Use the speaker's own terms, in Bangla script except for technical names.
 
 **Sound**
-- Music: if a track exists, add `music` (volume 0.10–0.14, duck 0.3–0.4). Pick it by its name or mood. For a long video with a clear mood change (calm explanation → energetic demo), use sections: `"music": [{ "file": "calm.mp3", "until": "c40" }, { "file": "upbeat.mp3" }]` — they crossfade; each section ≥ 8 s. Music lifts by itself under ChapterCard/TitleCard motion shots.
+- Loudness is matched by `npm run plan`. It measures the A-roll and the part of each music track that will play (cached in `work/loudness.json`). A-roll louder than −16 LUFS is turned down (`arollGain`). Each music section gets a `gain` that brings it to the level the volume/duck values assume. So `volume` and `duck` mean the same thing on every video: write them as usual, and don't compensate for a loud phone recording or a quiet track yourself. The plan output line `অডিও: কথা … LUFS → ×… · মিউজিক … LUFS → ×…` shows what it did.
+- Music: if a track exists, add `music` (volume 0.10–0.14, duck 0.3–0.4; continuous-speech ads 0.2 / 0.5 — see the user's preferences above). Pick it by its name or mood. For a long video with a clear mood change (calm explanation → energetic demo), use sections: `"music": [{ "file": "calm.mp3", "until": "c40" }, { "file": "upbeat.mp3" }]` — they crossfade; each section ≥ 8 s. Music lifts by itself under ChapterCard/TitleCard motion shots.
 - B-roll natural sound: machines, tools, cutting, sparks, engines, crowds → `"sound": 0.1–0.2` so the action is heard under the voice. Silent or noisy-irrelevant clips (wind, chatter) stay at 0. `npm run assets` marks clips 🔊 (has audio) / 🔇.
 - Keep `sfx` on (whoosh on big layout changes, pops on graphics). Set `sfx: false` on emotional or serious shots.
 

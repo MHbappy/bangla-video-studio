@@ -78,6 +78,19 @@ export const grayFrame = (file: string, atSec: number, w = 160, h = 90): Buffer 
 
 // লাউডনেস মাস্টারিং (YouTube/Facebook স্ট্যান্ডার্ড ~ -14 LUFS), দুই-পাস — ভিডিও অপরিবর্তিত কপি হয়
 import { spawnSync } from "node:child_process";
+// একটা ফাইলের integrated loudness (LUFS) — অডিও না থাকলে / নীরব হলে null
+// maxSec = শুধু শুরুর এতটুকু মাপো (মিউজিক শুরু থেকে বাজে — গানের শুরুটা প্রায়ই বাকিটার চেয়ে আস্তে)
+export const measureLufs = (file: string, maxSec?: number): number | null => {
+  const limit = maxSec ? ["-t", String(Math.max(3, Math.ceil(maxSec)))] : [];
+  const p = spawnSync(process.execPath, [cli, "ffmpeg", "-hide_banner", "-nostats", "-i", file, ...limit, "-vn", "-af", "loudnorm=print_format=json", "-f", "null", "-"], {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  const m = ((p.stderr ?? "") + (p.stdout ?? "")).match(/\{[^{}]*"input_i"[^{}]*\}/);
+  const v = m ? Number(JSON.parse(m[0]).input_i) : NaN;
+  return isFinite(v) ? v : null;
+};
+
 export const masterLoudness = (input: string, output: string, target = -14) => {
   const filter = `loudnorm=I=${target}:TP=-1.0:LRA=11`;
   const p1 = spawnSync(process.execPath, [cli, "ffmpeg", "-hide_banner", "-i", input, "-vn", "-af", `${filter}:print_format=json`, "-c:a", "pcm_s16le", "-f", "null", "-"], {
