@@ -2,14 +2,16 @@
 // শুধু এই কম্পিউটারে চলে (127.0.0.1) — ফাইলগুলো ঠিক ফোল্ডারে সেভ করে, বাকি কাজ Claude/কমান্ডের
 import { spawn } from "node:child_process";
 import { createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { networkInterfaces } from "node:os";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { type BrandFile, CAPTION_POSITION, CAPTION_RANGE, type FrameKind, VERTICAL_TOP } from "../src/timeline-types";
 import { readJson, writeJson } from "./lib";
 import { probeVideo } from "./media";
-import { binFor, isSlug, LIBRARY, MEDIA, opt, retire, setCurrent, VIDEOS, vpath } from "./paths";
+import { binFor, flag, isSlug, LIBRARY, MEDIA, opt, retire, setCurrent, VIDEOS, vpath } from "./paths";
 import { importSubtitles, SUBTITLE } from "./subtitles";
 
 const require = createRequire(import.meta.url);
@@ -103,10 +105,12 @@ const videoState = (slug: string) => {
     captions: has("captions.json"),
     edit: has("edit.json"),
     timeline: has("timeline.json"),
-    rendered: has("output", "final.mp4"),
+    rendered: has("output", "final.mp4") || has("output", "shorts.mp4") || has("output", "feed.mp4"),
   };
   return {
     slug,
+    // ফোল্ডার আছে কিন্তু project.json নেই (তৈরি মাঝপথে থেমেছে / হাতে কপি করা ভুল ফোল্ডার)
+    broken: !project && !jobs.has(slug),
     durationSec: project ? project.durationInFrames / project.fps : null,
     size: project ? `${project.width}×${project.height}` : null,
     steps,
@@ -126,7 +130,8 @@ const state = () => ({
   qr: findBrandImage("qr") ?? null,
   library: { music: listFiles(path.join(LIBRARY, "music"), AUDIO), broll: listFiles(path.join(LIBRARY, "broll"), BROLL) },
   // তৈরি হওয়া ভিডিও + যেগুলো এখন প্রসেস হচ্ছে (বা ব্যর্থ হয়েছে)
-  videos: [...new Set([...(existsSync(VIDEOS) ? readdirSync(VIDEOS).filter((d) => existsSync(vpath(d, "project.json"))) : []), ...jobs.keys()])]
+  // project.json ছাড়া ফোল্ডারও (ভাঙা/অর্ধেক তৈরি) — যাতে কার্ড থেকে সরানো যায়
+  videos: [...new Set([...(existsSync(VIDEOS) ? readdirSync(VIDEOS).filter((d) => isSlug(d) && statSync(vpath(d)).isDirectory()) : []), ...jobs.keys()])]
     .sort()
     .map(videoState),
   current: existsSync(path.join(MEDIA, ".current")) ? readFileSync(path.join(MEDIA, ".current"), "utf8").trim() : "",
@@ -216,10 +221,37 @@ const receive = async (req: IncomingMessage, file: string) => {
   }
 };
 
-// শুধু এই কম্পিউটারের এই পেজ থেকে: অন্য ওয়েবসাইট ব্রাউজার দিয়ে localhost-এ ফাইল পাঠাতে বা পড়তে পারবে না
+// ---- কে ঢুকতে পারবে ----
+// ডিফল্ট: শুধু এই কম্পিউটার (localhost)। .env-এ LAN=1 দিলে একই Wi-Fi/নেটওয়ার্কের ফোন/কম্পিউটার থেকেও IP দিয়ে খোলা যায় —
+// তবে শুধু গোপন কী-সহ লিংকে (এখানে ফাইল আপলোড/মোছা যায়, তাই নেটওয়ার্কের অন্য কেউ যেন না ঢোকে)। কী থাকে media/.ui-key-এ (git-এ যায় না)
+const LAN = process.env.LAN === "1" || flag("lan");
+const KEY_FILE = path.join(MEDIA, ".ui-key");
+const KEY = LAN
+  ? (() => {
+      if (existsSync(KEY_FILE)) {
+        const k = readFileSync(KEY_FILE, "utf8").trim();
+        if (/^[a-f0-9]{16,}$/.test(k)) return k;
+      }
+      const k = randomBytes(12).toString("hex");
+      writeFileSync(KEY_FILE, k + "\n", "utf8");
+      return k;
+    })()
+  : "";
+const sameKey = (k: string) => KEY !== "" && k.length === KEY.length && timingSafeEqual(Buffer.from(k), Buffer.from(KEY));
+const cookieKey = (req: IncomingMessage) => /(?:^|;\s*)ui_key=([a-f0-9]+)/.exec(req.headers.cookie ?? "")?.[1] ?? "";
+const loopback = (a?: string) => !!a && (a === "::1" || a.startsWith("127.") || a.startsWith("::ffff:127."));
+const lanAddresses = () =>
+  Object.values(networkInterfaces())
+    .flat()
+    .filter((i) => i && i.family === "IPv4" && !i.internal)
+    .map((i) => i!.address);
+
+// localhost: এই কম্পিউটার থেকেই আসা অনুরোধ (Host বদলে বাইরের কেউ localhost সাজতে পারে না — সকেটের ঠিকানাও দেখি)
+// IP দিয়ে: LAN চালু + কী-এর কুকি। আর POST সবসময় এই পেজ থেকেই (অন্য ওয়েবসাইট ব্রাউজার দিয়ে ফাইল পাঠাতে/মুছতে পারবে না)
 const trusted = (req: IncomingMessage) => {
   const host = req.headers.host ?? "";
-  if (!["localhost", "127.0.0.1", "[::1]"].includes(host.replace(/:\d+$/, ""))) return false;
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(host.replace(/:\d+$/, "")) && loopback(req.socket.remoteAddress);
+  if (!local && !(LAN && sameKey(cookieKey(req)))) return false;
   const origin = req.headers.origin;
   return req.method === "GET" || !origin || origin === `http://${host}`;
 };
@@ -259,7 +291,23 @@ const inside = (root: string, rel: string) => {
 };
 
 const server = createServer(async (req, res) => {
+  // কী-সহ লিংক (…/?key=…) → কুকি বসিয়ে কী ছাড়া ঠিকানায় পাঠাই (কী ঠিকানা-বারে/ইতিহাসে থাকে না)
+  if (LAN && req.method === "GET") {
+    const u = new URL(req.url ?? "/", "http://x");
+    const k = u.searchParams.get("key");
+    if (k !== null) {
+      if (!sameKey(k)) return send(res, 403, { error: "কী ঠিক নেই — npm run ui চালানোর পর টার্মিনালে যে লিংক দেখায় সেটা খুলুন" });
+      u.searchParams.delete("key");
+      res.writeHead(302, { "set-cookie": `ui_key=${KEY}; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000`, location: u.pathname + u.search });
+      return res.end();
+    }
+  }
   if (!trusted(req)) {
+    if (LAN && req.method === "GET" && (req.url === "/" || req.url?.startsWith("/?"))) {
+      req.resume();
+      res.writeHead(403, { "content-type": "text/html; charset=utf-8" });
+      return res.end(`<meta name="viewport" content="width=device-width"><body style="font-family:sans-serif;padding:24px;background:#111;color:#eee"><h2>রিসোর্স ম্যানেজার</h2><p>এই পাতা খুলতে কী-সহ লিংক লাগবে। যে কম্পিউটারে <code>npm run ui</code> চলছে, তার টার্মিনালে লিংকটা দেখুন (…/?key=…) — একবার খুললে এই ব্রাউজার মনে রাখবে।</p></body>`);
+    }
     req.resume();
     return send(res, 403, { error: "শুধু এই কম্পিউটারের রিসোর্স ম্যানেজার পেজ থেকে" });
   }
@@ -397,6 +445,13 @@ const server = createServer(async (req, res) => {
       const kind = q("kind");
       if (kind === "aroll" || kind === "video") {
         const slug = q("slug");
+        // পুরো ভিডিও: তৈরি ব্যর্থ হলে বা project.json হারালেও সরানো যায় (ফোল্ডার বা কাজের লগ যেটুকু আছে)
+        if (kind === "video" && isSlug(slug) && !existsSync(vpath(slug, "project.json")) && (existsSync(vpath(slug)) || jobs.has(slug))) {
+          if (busy(slug)) throw new Error(`"${slug}" এখনো প্রসেস হচ্ছে — শেষ হলে সরান`);
+          if (existsSync(vpath(slug))) retire(vpath(slug), binFor(VIDEOS));
+          jobs.delete(slug);
+          return send(res, 200, state());
+        }
         needVideo(slug);
         if (busy(slug)) throw new Error(`"${slug}" এখনো প্রসেস হচ্ছে`);
         if (kind === "aroll") {
@@ -447,9 +502,13 @@ const server = createServer(async (req, res) => {
 // আগেরবার মাঝপথে বন্ধ হলে পড়ে থাকা আধা-আপলোড (new কমান্ডে যাওয়ার আগের অস্থায়ী কপি) পরিষ্কার
 rmSync(UPLOADS, { recursive: true, force: true });
 server.requestTimeout = 0; // ডিফল্ট ৫ মিনিট — ধীর ডিস্কে অনেক বড় ফুটেজ এর বেশি নিতে পারে
-server.listen(PORT, "127.0.0.1", () => {
+server.listen(PORT, LAN ? "0.0.0.0" : "127.0.0.1", () => {
   const link = `http://localhost:${PORT}`;
   console.log(`✓ রিসোর্স ম্যানেজার চালু: ${link}   (বন্ধ করতে Ctrl+C)`);
+  if (LAN) {
+    const ips = lanAddresses();
+    console.log(ips.length ? `  ফোন/অন্য কম্পিউটার থেকে (একই Wi-Fi):\n${ips.map((ip) => `    http://${ip}:${PORT}/?key=${KEY}`).join("\n")}\n  ⚠ লিংকটা কাউকে দেবেন না — এটা দিয়ে ফাইল আপলোড/মোছা যায়।` : "  ⚠ LAN=1, কিন্তু কোনো নেটওয়ার্ক পাওয়া যায়নি (Wi-Fi চালু?)");
+  } else console.log("  IP দিয়ে (ফোন/অন্য কম্পিউটার থেকে) খুলতে: .env-এ LAN=1 লিখে আবার চালান");
   if (process.env.NO_OPEN === "1") return;
   const [cmd, args] = process.platform === "darwin" ? ["open", [link]] : process.platform === "win32" ? ["cmd", ["/c", "start", "", link]] : ["xdg-open", [link]];
   spawn(cmd, args as string[], { stdio: "ignore", detached: true }).on("error", () => {}).unref();

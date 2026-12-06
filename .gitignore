@@ -8,10 +8,11 @@ media/videos/*
 !media/videos/.gitkeep
 media/.uploads
 media/.current
+media/.ui-key
 *.part
 
-# এই কম্পিউটারের নিজস্ব সেটিং
-.env
+# এই কম্পিউটারের নিজস্ব সেটিং (.env git-এ যায়; শুধু এই কম্পিউটারের জন্য .env.local)
+.env.local
 .claude/settings.local.json
 
 # রিসোর্স ম্যানেজার থেকে সরানো/বদলানো ফাইল (মোছা হয় না, এখানে থাকে)

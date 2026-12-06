@@ -40,9 +40,9 @@ B-roll/মিউজিকের নাম আগে ভিডিওর ফোল
 - `scripts/` — পাইপলাইন; `docs/` — ব্যবহারকারীর গাইড
 
 ## একাধিক কম্পিউটার (GitHub)
-git-এ: কোড, Skills, গাইড, `media/library/`। git-এ **নয়**: `media/videos/*` (ব্যবহারকারী ফোল্ডার কপি করে আনেন), `node_modules/`, `.env`।
+git-এ: কোড, Skills, গাইড, `media/library/`। git-এ **নয়**: `media/videos/*` (ব্যবহারকারী ফোল্ডার কপি করে আনেন), `node_modules/`, `.env.local`, `media/.ui-key`।
 নতুন কম্পিউটারে `node_modules/` না থাকলে আগে `npm install` → `npm run setup`।
-মেশিন-ভেদে সেটিং `.env`-এ (`PORT`, `BROWSER_EXECUTABLE`) — `VAR=x npm run …` লিখবে না (Windows-এ চলে না)।
+সেটিং `.env`-এ — **git-এ যায়** (ব্যবহারকারীর সিদ্ধান্ত; `.gitignore`-এ ফেরত দেবে না, গোপন কিছু এতে লিখবে না): `PORT`, `BROWSER_EXECUTABLE`, `LAN=1` (রিসোর্স ম্যানেজার IP দিয়ে, গোপন কী-সহ লিংকে; কী `media/.ui-key`, git-এ নয়)। শুধু এক কম্পিউটারের মান → `.env.local` (git-এ নয়, `.env`-কে চাপা দেয়) — `VAR=x npm run …` লিখবে না (Windows-এ চলে না)।
 `new`/`assets`/`plan` ফুটেজের ফরম্যাট নিয়ে ⚠ দিলে (HDR, ProRes, H.265), বা `import` লেখা নিয়ে ⚠ দিলে (লেখা আগে শেষ, সময় বাইরে) ব্যবহারকারীকে জানাবে।
 
 ## নিয়ম

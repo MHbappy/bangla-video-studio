@@ -3,12 +3,14 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFil
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-// এই কম্পিউটারের সেটিং (.env — git-এ যায় না): PORT, BROWSER_EXECUTABLE…
-// টার্মিনালে দেওয়া env আগে ধরা হয়; ফাইল না থাকলে কিছু হয় না
-try {
-  process.loadEnvFile?.(".env");
-} catch {
-  /* .env নেই */
+// সেটিং: .env (git-এ যায় — সব কম্পিউটারে একই) আর .env.local (git-এ যায় না — শুধু এই কম্পিউটার, যেমন BROWSER_EXECUTABLE-এর পথ)।
+// আগে যেটা পড়া হয় সেটাই থাকে (পরেরটা চাপা দেয় না): টার্মিনালের env → .env.local → .env। ফাইল না থাকলে কিছু হয় না
+for (const f of [".env.local", ".env"]) {
+  try {
+    process.loadEnvFile?.(f);
+  } catch {
+    /* ফাইল নেই */
+  }
 }
 
 export const MEDIA = "media";

@@ -826,11 +826,12 @@ const makeCard = (slug) => {
   const footage = h("div", { style: "margin-bottom:14px" },
     h("div", { class: "row" }, h("b", {}, "ফুটেজ:"), arollInfo,
       h("button", { class: "btn ghost", onclick: () => $("input", arollDrop).click() }, "ফুটেজ বদলান"), removeAroll));
-  const removeVideo = h("button", { class: "link", onclick: async () => {
-    if (!confirm(`"${slug}" পুরো ভিডিওটা সরাবেন?\nফুটেজ, লেখা, B-roll, মিউজিক, নোট, প্ল্যান, আউটপুট — সব।\n(মুছে যাবে না — media/.removed/videos/-এ থাকবে)`)) return;
-    try { S = await api("/api/remove?" + new URLSearchParams({ kind: "video", slug }), { method: "POST" }); render(); toast(`✓ "${slug}" সরানো হয়েছে`); }
+  // পুরো ভিডিও মুছুন — কার্ডের মাথায়, সবসময় দেখা যায় (তৈরি চলার সময় বাদে); ব্যর্থ/ভাঙা ভিডিওতেও
+  const removeVideo = h("button", { class: "link", title: "পুরো ভিডিও ফোল্ডার media/.removed/videos/-এ সরে যাবে", onclick: async () => {
+    if (!confirm(`"${slug}" পুরো ভিডিওটা মুছবেন?\nফুটেজ, লেখা, B-roll, মিউজিক, নোট, প্ল্যান, আউটপুট — সব তালিকা থেকে চলে যাবে।\n\n(ভুল করে মুছলে ফেরত আনা যায়: media/.removed/videos/-এ থাকে। জায়গা খালি করতে ওই ফোল্ডারটা নিজে মুছে দিন।)`)) return;
+    try { S = await api("/api/remove?" + new URLSearchParams({ kind: "video", slug }), { method: "POST" }); render(); toast(`✓ "${slug}" মুছে ফেলা হয়েছে`); }
     catch (e) { toast(e.message, true); }
-  } }, "এই ভিডিও পুরো সরান");
+  } }, "🗑 ভিডিও মুছুন");
 
   // লেখা (SRT/VTT): না থাকলে সামনে বড় করে, থাকলে "রিসোর্স আর নোট"-এর ভেতরে বদলানোর জায়গা
   const subsDrop = h("div", { class: "drop", "data-kind": "video-subs" }, h("b", {}, "লেখা (SRT / VTT) দিন"), h("br"), "সময়সহ সাবটাইটেল ফাইল — এই কাটেরই", h("input", { type: "file", accept: ".srt,.vtt" }));
@@ -876,9 +877,9 @@ const makeCard = (slug) => {
   const thumbBody = h("div");
   const thumbs = h("details", {}, thumbSum, thumbBody,
     h("p", { class: "hint", style: "margin-top:10px" }, "পছন্দের ফ্রেম বেছে Claude-কে বলুন: ", h("code", {}, `${slug}-এর থাম্বনেইল বানাও, ফ্রেম ৩, লেখা: …`)));
-  const body = h("div", { hidden: true }, footage, det, thumbs,
-    h("div", { class: "row", style: "margin-top:14px;justify-content:flex-end" }, removeVideo));
-  const el = h("div", { class: "card" }, head, steps, status, arollBox, subsBox, body);
+  const body = h("div", { hidden: true }, footage, det, thumbs);
+  const brokenBox = h("div", { class: "notice", hidden: true }, h("b", {}, "⚠ এই ফোল্ডারে project.json নেই। "), "ভিডিও তৈরি মাঝপথে থেমেছে বা ফোল্ডারটা ঠিকমতো কপি হয়নি — উপরের \"ভিডিও মুছুন\" দিয়ে সরিয়ে আবার নতুন করে দিন, বা Claude-কে বলুন ঠিক করতে।");
+  const el = h("div", { class: "card" }, head, steps, status, brokenBox, arollBox, subsBox, body);
   wireDrop(arollDrop, slug);
   wireDrop(subsDrop, slug);
   wireDrop(brollDrop, slug);
@@ -887,7 +888,9 @@ const makeCard = (slug) => {
   const update = (v) => {
     head.replaceChildren(
       h("h2", {}, v.slug, v.slug === S.current && h("span", { class: "tag" }, "এখনকার")),
-      h("span", { style: "color:var(--muted);font-size:14px" }, v.durationSec ? `${fmt(v.durationSec)} · ${v.size}` : ""));
+      h("span", { class: "row", style: "gap:12px;color:var(--muted);font-size:14px" }, v.durationSec ? `${fmt(v.durationSec)} · ${v.size}` : "", removeVideo));
+    removeVideo.hidden = Boolean(v.job && !v.job.done);
+    brokenBox.hidden = !v.broken;
     steps.replaceChildren(...STEPS.map(([k, label]) => h("span", { class: v.steps[k] ? "done" : "" }, (v.steps[k] ? "✓ " : "") + label)));
 
     const running = v.job && !v.job.done;
