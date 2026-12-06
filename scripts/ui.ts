@@ -143,6 +143,7 @@ const saveBrand = (body: Record<string, unknown>) => {
   const capXY = (o: FrameKind) => ({
     x: num(cap[o]?.x, CAPTION_RANGE.x[0], CAPTION_RANGE.x[1], old.captionPosition?.[o]?.x ?? CAPTION_POSITION[o].x),
     y: num(cap[o]?.y, CAPTION_RANGE[o][0], CAPTION_RANGE[o][1], old.captionPosition?.[o]?.y ?? CAPTION_POSITION[o].y),
+    size: num(cap[o]?.size, CAPTION_RANGE.size[0], CAPTION_RANGE.size[1], old.captionPosition?.[o]?.size ?? 100),
   });
   const next: BrandFile = {
     ...old,

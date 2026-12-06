@@ -30,7 +30,7 @@ B-roll/মিউজিকের নাম আগে ভিডিওর ফোল
 ক্যাপশন / মোশন গ্রাফিক্স+SFX চালু-বন্ধ: রিসোর্স ম্যানেজার → `brand.json`-এর `captions` / `graphics`; এক ভিডিওতে → `edit.json`-এ একই নাম (`scripts/plan.ts` বন্ধ হলে gfx বাদ দেয়, motion শট → aroll)।
 ৯:১৬-এ উপরের লোগো/বার `brand.verticalTop` % নিচে বসে (ডিফল্ট 14 — Reels-এর আইকনের নিচে); মুখ ফ্রেমের উপরে থাকলে সেই ভিডিওর `edit.json`-এ `"brand": { "verticalTop": 0 }`।
 ৪:৫ feed ভার্সন (`--format feed` → `output/feed.mp4`, 1080×1350): খাড়া ফুটেজের উপর-নিচ কাটা পড়ে — কোন অংশ থাকবে `edit.json`-এর `feedFocus` (না দিলে `arollFocus`); LowerThird-এর `y` আর Callout ফুটেজের সাথে সরে। খাড়া ফুটেজে ব্যবহারকারী সাধারণত দুটো চান: `--format main,feed`। ধরন ঠিক করে `frameKind()` (`src/timeline-types.ts`)।
-ক্যাপশনের জায়গা (x, y; ১৬:৯, ৯:১৬ ও ৪:৫ আলাদা): রিসোর্স ম্যানেজার → `brand.json`-এর `captionPosition`; এক ভিডিওতে বদল → `edit.json`-এ `captionPosition`। কোড: `src/captions/position.ts`।
+ক্যাপশনের জায়গা আর লেখার মাপ (x, y, size % — ১০০ স্বাভাবিক; ১৬:৯, ৯:১৬ ও ৪:৫ আলাদা): রিসোর্স ম্যানেজার → `brand.json`-এর `captionPosition`; এক ভিডিওতে বদল → `edit.json`-এ `captionPosition`। কোড: `src/captions/position.ts`।
 
 ## কোড মানচিত্র
 - `src/main/Edit.tsx` — Main/Vertical/Graphics তিনটার রেন্ডারার; `geometry.ts` — লেআউটের জায়গা (১৬:৯ ও ৯:১৬)

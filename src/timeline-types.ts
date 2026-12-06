@@ -20,15 +20,16 @@ export type Social = { type: (typeof SOCIALS)[number]; text: string };
 
 // ---- ক্যাপশনের জায়গা: x = মাঝখান (বাঁ থেকে %), y = নিচের প্রান্ত (উপর থেকে %) ----
 // horizontal = ১৬:৯ ফ্রেম, vertical = খাড়া ৯:১৬ ফ্রেম (Shorts/Reels / খাড়া ফুটেজ), feed = ৪:৫ ফ্রেম (Facebook/Instagram feed)
-export type CaptionXY = { x: number; y: number };
+// size = লেখার মাপ, % (১০০ = স্বাভাবিক); পুরনো ফাইলে নেই → ১০০
+export type CaptionXY = { x: number; y: number; size?: number };
 export const FRAME_KINDS = ["horizontal", "vertical", "feed"] as const;
 export type FrameKind = (typeof FRAME_KINDS)[number];
 export type CaptionPosition = Record<FrameKind, CaptionXY>;
 export type CaptionPositionFile = Partial<Record<FrameKind, Partial<CaptionXY>>>;
 // feed-এ ভিডিওর উপরে প্ল্যাটফর্মের লেখা/বোতাম বসে না — ক্যাপশন নিচে নামানো যায়
 export const CAPTION_POSITION: CaptionPosition = { horizontal: { x: 50, y: 93.5 }, vertical: { x: 50, y: 73 }, feed: { x: 50, y: 92 } };
-// সীমা: ক্যাপশন ফ্রেমের বাইরে বা (৯:১৬-এ) একদম নিচের প্ল্যাটফর্ম-UI-তে না যায়
-export const CAPTION_RANGE = { x: [10, 90], horizontal: [15, 97], vertical: [15, 85], feed: [15, 97] } as const;
+// সীমা: ক্যাপশন ফ্রেমের বাইরে না যায় (৯:১৬-এ ৮৫%-এর নিচে Reels-এর লেখা ঢাকতে পারে — তবু ব্যবহারকারী চাইলে একদম নিচে)
+export const CAPTION_RANGE = { x: [10, 90], size: [50, 200], horizontal: [15, 97], vertical: [15, 97], feed: [15, 97] } as const;
 // ফ্রেমের ধরন: চওড়া → horizontal; খাড়া কিন্তু ২:৩-এর চেয়ে খাটো (৪:৫, ১:১-এর কাছাকাছি) → feed; বাকি খাড়া → vertical
 export const frameKind = (width: number, height: number): FrameKind => (height <= width ? "horizontal" : height / width < 1.5 ? "feed" : "vertical");
 

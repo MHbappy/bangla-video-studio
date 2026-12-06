@@ -1,16 +1,16 @@
 {
-  "name": "Mobile Shop",
+  "name": "Upohar Lab",
   "address": "",
   "phone": "01718183924",
   "phoneLabel": "",
   "social": [
     {
       "type": "facebook",
-      "text": "www.facebook.com"
+      "text": ""
     },
     {
       "type": "whatsapp",
-      "text": "01718183924"
+      "text": "01602747494"
     },
     {
       "type": "youtube",
@@ -22,8 +22,8 @@
     }
   ],
   "logoPosition": "top-right",
-  "logoSize": 160,
-  "logoOpacity": 0.75,
+  "logoSize": 165,
+  "logoOpacity": 1,
   "contactBar": {
     "start": 4,
     "every": 30,
@@ -38,9 +38,14 @@
     },
     "vertical": {
       "x": 50,
-      "y": 81
+      "y": 97
+    },
+    "feed": {
+      "x": 50,
+      "y": 92
     }
   },
   "captions": true,
-  "graphics": false
+  "graphics": false,
+  "verticalTop": 0
 }

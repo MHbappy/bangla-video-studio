@@ -279,14 +279,14 @@ const captionPosition: CaptionPosition = { horizontal: { ...CAPTION_POSITION.hor
   for (const [src, pos] of [["brand.json", lib], ["edit.json", edit.captionPosition]] as const) {
     if (pos === undefined) continue;
     if (!pos || typeof pos !== "object") {
-      errors.push(`${src}: captionPosition হবে { "horizontal": { "x", "y" }, "vertical": { "x", "y" }, "feed": { "x", "y" } }`);
+      errors.push(`${src}: captionPosition হবে { "horizontal": { "x", "y", "size" }, "vertical": { … }, "feed": { … } }`);
       continue;
     }
     for (const o of FRAME_KINDS)
-      for (const k of ["x", "y"] as const) {
+      for (const k of ["x", "y", "size"] as const) {
         const v = pos[o]?.[k];
         if (v === undefined) continue;
-        const [lo, hi] = k === "x" ? CAPTION_RANGE.x : CAPTION_RANGE[o];
+        const [lo, hi] = k === "y" ? CAPTION_RANGE[o] : CAPTION_RANGE[k];
         if (typeof v !== "number" || !(v >= lo && v <= hi)) errors.push(`${src}: captionPosition.${o}.${k} হবে ${lo}–${hi} (%)`);
         else captionPosition[o][k] = v;
       }

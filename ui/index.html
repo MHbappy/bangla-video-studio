@@ -70,6 +70,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .link { font: inherit; font-size: 13px; background: none; border: 0; color: var(--err); cursor: pointer; padding: 2px 6px; border-radius: 6px; }
 .link:hover { background: color-mix(in srgb, var(--err) 10%, transparent); }
 .link[hidden] { display: none; }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.quick .btn { font-size: 13px; padding: 4px 10px; }
 
 .files { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .files li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
@@ -238,6 +240,7 @@ details summary { cursor: pointer; font-weight: 600; }
               <label class="f">সাইজ <small id="logoSizeV"></small><input type="range" id="logoSize" min="30" max="240" step="5"></label>
               <label class="f" style="margin-top:8px">স্বচ্ছতা <small id="logoOpacityV"></small><input type="range" id="logoOpacity" min="0.1" max="1" step="0.05"></label>
               <label class="f" style="margin-top:8px">৯:১৬-এ উপর থেকে কত নিচে <small id="vTopV"></small><input type="range" id="vTop" min="0" max="30" step="1"></label>
+              <div class="quick"><button class="btn ghost" type="button" data-vtop="0">⬆ একদম উপরে</button><button class="btn ghost" type="button" data-vtop="14">Reels আইকনের নিচে</button></div>
             </div>
           </div>
         </div>
@@ -268,6 +271,9 @@ details summary { cursor: pointer; font-weight: 600; }
             <div class="row"><h3>ক্যাপশনের জায়গা <small id="capFor"></small></h3><button class="link" id="capReset" type="button">ডিফল্টে ফেরাও</button></div>
             <label class="f">ডানে-বাঁয়ে (X) <small id="capXV"></small><input type="range" id="capX" min="10" max="90" step="1"></label>
             <label class="f">উপরে-নিচে (Y) <small id="capYV"></small><input type="range" id="capY" min="15" max="97" step="0.5"></label>
+            <div class="quick"><button class="btn ghost" type="button" data-capy="top">⬆ উপরে</button><button class="btn ghost" type="button" data-capy="mid">মাঝখানে</button><button class="btn ghost" type="button" data-capy="bottom">⬇ একদম নিচে</button><button class="btn ghost" type="button" data-capy="-2" title="একটু উপরে">▲</button><button class="btn ghost" type="button" data-capy="2" title="একটু নিচে">▼</button></div>
+            <label class="f" style="margin-top:10px">লেখার মাপ <small id="capSizeV"></small><input type="range" id="capSize" min="50" max="200" step="5"></label>
+            <div class="quick"><button class="btn ghost" type="button" data-capsize="-10" title="ছোট করো">A− ছোট</button><button class="btn ghost" type="button" data-capsize="100">স্বাভাবিক</button><button class="btn ghost" type="button" data-capsize="+10" title="বড় করো">A+ বড়</button></div>
             <p>১৬:৯, ৯:১৬ আর ৪:৫-এর জায়গা আলাদা — উপরের সাইজ বদলে প্রতিটা ঠিক করুন। সেভের পর ভিডিওতে আনতে <code>npm run plan</code>।</p>
           </div>
         </div>
@@ -416,7 +422,7 @@ $$("#logoPosition button").forEach((b) => b.addEventListener("click", () => { se
 
 let saved = "";
 const refresh = () => {
-  cap[orient()] = { x: Number($("#capX").value), y: Number($("#capY").value) };
+  cap[orient()] = { x: Number($("#capX").value), y: Number($("#capY").value), size: Number($("#capSize").value) };
   const f = form();
   $("#logoSizeV").textContent = f.logoSize + "px";
   $("#logoOpacityV").textContent = Math.round(f.logoOpacity * 100) + "%";
@@ -449,8 +455,8 @@ const FORMATS = {
   graphics: { w: 1920, h: 1080, u: 1, note: "graphics.mov — স্বচ্ছ ব্যাকগ্রাউন্ডে শুধু লোগো/বার/গ্রাফিক্স, নিজের এডিটরে ফুটেজের উপর বসাতে।" },
 };
 // ক্যাপশনের জায়গা (brand.json-এর captionPosition) — ডিফল্ট আর সীমা src/timeline-types.ts-এর CAPTION_POSITION / CAPTION_RANGE
-const CAP_DEFAULT = { horizontal: { x: 50, y: 93.5 }, vertical: { x: 50, y: 73 }, feed: { x: 50, y: 92 } };
-const CAP_Y = { horizontal: [15, 97], vertical: [15, 85], feed: [15, 97] };
+const CAP_DEFAULT = { horizontal: { x: 50, y: 93.5, size: 100 }, vertical: { x: 50, y: 73, size: 100 }, feed: { x: 50, y: 92, size: 100 } };
+const CAP_Y = { horizontal: [15, 97], vertical: [15, 97], feed: [15, 97] };
 const capAll = (from) => Object.fromEntries(Object.keys(CAP_DEFAULT).map((o) => [o, { ...CAP_DEFAULT[o], ...from?.[o] }]));
 let cap = capAll();
 const orient = () => (pFormat === "shorts" ? "vertical" : pFormat === "feed" ? "feed" : "horizontal");
@@ -460,8 +466,26 @@ const syncCap = () => {
   [$("#capY").min, $("#capY").max] = CAP_Y[o];
   $("#capX").value = cap[o].x;
   $("#capY").value = cap[o].y;
+  $("#capSize").value = cap[o].size;
 };
 $("#capReset").addEventListener("click", () => { cap[orient()] = { ...CAP_DEFAULT[orient()] }; syncCap(); refresh(); });
+// এক ক্লিকে ক্যাপশন উপরে / মাঝখানে / একদম নিচে, বা ▲▼-এ ২% করে সরানো (Y = লেখার নিচের প্রান্ত, এই সাইজের সীমার ভেতরে)
+const CAP_JUMP = { top: { horizontal: 22, vertical: 30, feed: 25 }, mid: { horizontal: 60, vertical: 58, feed: 60 } };
+$$("[data-capy]").forEach((b) => b.addEventListener("click", () => {
+  const y = $("#capY"), v = b.dataset.capy;
+  const next = v === "bottom" ? Number(y.max) : CAP_JUMP[v] ? CAP_JUMP[v][orient()] : Number(y.value) + Number(v);
+  y.value = Math.min(Number(y.max), Math.max(Number(y.min), next));
+  refresh();
+}));
+// লেখার মাপ: A− / A+ = ১০% করে, "স্বাভাবিক" = ১০০%
+$$("[data-capsize]").forEach((b) => b.addEventListener("click", () => {
+  const s = $("#capSize"), v = b.dataset.capsize;
+  const next = /^[+-]/.test(v) ? Number(s.value) + Number(v) : Number(v);
+  s.value = Math.min(Number(s.max), Math.max(Number(s.min), next));
+  refresh();
+}));
+// লোগো/বার একদম উপরে বা Reels আইকনের নিচে
+$$("[data-vtop]").forEach((b) => b.addEventListener("click", () => { $("#vTop").value = b.dataset.vtop; refresh(); }));
 let pFormat = "main";
 try { const v = localStorage.getItem("previewFormat"); if (FORMATS[v]) pFormat = v; } catch {}
 const fitStage = () => {
@@ -539,9 +563,14 @@ const drawPreview = (f) => {
   capEl.style.left = (F.w * c.x) / 100 - cw / 2 + "px";
   capEl.style.bottom = cb + "px";
   capEl.replaceChildren(vertical ? h("div", {}, h("span", {}, "আপনারা"), h("span", { class: "on" }, "চাইলে"), h("span", {}, "এটা")) : h("div", {}, "আপনারা চাইলে এটা পানির নিচেও নিয়ে যেতে পারবেন"));
+  // লেখার মাপ: ShortsCaptions = width × 0.085, BoxCaptions = height × 0.046 — size % দিয়ে গুণ
+  const sz = (c.size ?? 100) / 100;
+  capEl.firstChild.style.fontSize = (vertical ? 92 : 50) * sz + "px";
+  if (!vertical) capEl.firstChild.style.padding = `${8 * sz}px ${27.5 * sz}px`;
   $("#capFor").textContent = pFormat === "feed" ? "— ৪:৫ (Feed)" : vertical ? "— ৯:১৬ (Shorts / খাড়া ভিডিও)" : "— ১৬:৯";
   $("#capXV").textContent = `মাঝখান বাঁ থেকে ${c.x}%`;
   $("#capYV").textContent = `নিচের প্রান্ত উপর থেকে ${c.y}%`;
+  $("#capSizeV").textContent = `${c.size ?? 100}%`;
   if (lifted && f.captions) $("#pNote").textContent += " বার দেখানোর সময় ক্যাপশন বারের উপরে ওঠে; বার সরলে নিজের জায়গায় নামে।";
 
   // Shorts: লোগো উপরের কোণে থাকলে বার তার পাশে, একই লাইনে (Brand.tsx-এর besideLogo)

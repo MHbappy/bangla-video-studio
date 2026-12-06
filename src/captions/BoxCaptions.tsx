@@ -21,7 +21,7 @@ export const BoxCaptions: React.FC<{ lines: CaptionLine[]; style: "box" | "highl
   const ms = (frame / fps) * 1000;
   const line = lines.find((l) => ms >= l.startMs && ms < l.endMs);
   if (!line) return null;
-  const fontSize = Math.round(height * 0.046);
+  const fontSize = Math.round(height * 0.046 * ((pos.size ?? 100) / 100));
   const box = style === "box";
   return (
     <AbsoluteFill>

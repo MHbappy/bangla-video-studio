@@ -55,7 +55,8 @@ export const probeMedia = (file: string): MediaInfo => {
   const ext = path.extname(file).toLowerCase();
   const out = run("ffprobe", ["-v", "error", "-print_format", "json", "-show_streams", "-show_format", file]);
   const p = JSON.parse(out.slice(out.indexOf("{")));
-  const v = p.streams.find((s: { codec_type: string }) => s.codec_type === "video");
+  // MP3/M4A-র ভেতরের অ্যালবাম কভার ছবিও "video" স্ট্রিম (attached_pic) — সেটা ভিডিও নয়
+  const v = p.streams.find((s: { codec_type: string; disposition?: { attached_pic?: number } }) => s.codec_type === "video" && !s.disposition?.attached_pic);
   const dur = Number(p.format?.duration);
   const [width, height] = v ? shownSize(v) : [undefined, undefined];
   if (IMAGE_EXT.includes(ext)) return { kind: "image", durationSec: null, width, height };

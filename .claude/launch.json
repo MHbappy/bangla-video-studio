@@ -7,6 +7,13 @@
       "runtimeArgs": ["run", "ui"],
       "env": { "NO_OPEN": "1" },
       "port": 4321
+    },
+    {
+      "name": "studio-upohar-1",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "studio", "--", "upohar-1"],
+      "env": { "BROWSER": "none" },
+      "port": 3000
     }
   ]
 }

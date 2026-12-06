@@ -40,7 +40,7 @@ export const ShortsCaptions: React.FC<{ lines: CaptionLine[]; emphasis?: boolean
   const startFrame = Math.floor((group[0].startMs / 1000) * fps);
   const pop = spring({ frame: frame - startFrame, fps, config: { damping: 14, stiffness: 220 }, durationInFrames: 8 });
   const scale = interpolate(pop, [0, 1], [0.82, 1]);
-  const fontSize = Math.round(width * 0.085);
+  const fontSize = Math.round(width * 0.085 * ((pos.size ?? 100) / 100));
 
   return (
     <AbsoluteFill>
