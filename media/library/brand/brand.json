@@ -1,7 +1,7 @@
 {
   "name": "Upohar Lab",
   "address": "",
-  "phone": "01602747494",
+  "phone": "",
   "phoneLabel": "",
   "social": [
     {
@@ -34,15 +34,18 @@
   "captionPosition": {
     "horizontal": {
       "x": 50,
-      "y": 97
+      "y": 97,
+      "size": 100
     },
     "vertical": {
       "x": 50,
-      "y": 97
+      "y": 97,
+      "size": 60
     },
     "feed": {
       "x": 50,
-      "y": 92
+      "y": 92,
+      "size": 100
     }
   },
   "captions": true,
