@@ -70,9 +70,9 @@ export const probeMedia = (file: string): MediaInfo => {
 
 export const ffmpeg = (args: string[]) => run("ffmpeg", args);
 
-// একটা ফ্রেমের ধূসর পিক্সেল (w×h বাইট) — থাম্বনেইল বাছাইয়ে শার্পনেস মাপার জন্য
+// একটা ফ্রেমের ধূসর পিক্সেল (w×h বাইট) — থাম্বনেইল বাছাইয়ে শার্পনেস মাপার জন্য; atSec 0 = ছবি ফাইল (-ss দিলে ছবি থেকে কিছু আসে না)
 export const grayFrame = (file: string, atSec: number, w = 160, h = 90): Buffer =>
-  execFileSync(process.execPath, [cli, "ffmpeg", "-v", "error", "-ss", String(atSec), "-i", file, "-frames:v", "1", "-s", `${w}x${h}`, "-pix_fmt", "gray", "-c:v", "rawvideo", "-f", "image2pipe", "-"], {
+  execFileSync(process.execPath, [cli, "ffmpeg", "-v", "error", ...(atSec > 0 ? ["-ss", String(atSec)] : []), "-i", file, "-frames:v", "1", "-s", `${w}x${h}`, "-pix_fmt", "gray", "-c:v", "rawvideo", "-f", "image2pipe", "-"], {
     maxBuffer: 16 * 1024 * 1024,
   });
 

@@ -71,11 +71,16 @@ if (!title) {
   const logo = [vpath(slug, "brand"), path.join(LIBRARY, "brand")]
     .flatMap((d) => ["png", "webp", "svg", "jpg"].map((e) => path.join(d, `logo.${e}`)))
     .find((p) => existsSync(p));
+  // দুই পাশ কালো (খাড়া ফুটেজ ১৬:৯ ফাইলে) হলে থাম্বনেইল জুম না করে পুরো ছবি দেখায়
+  const g = grayFrame(img, 0, 160, 90);
+  let edge = 0;
+  for (let y = 0; y < 90; y++) for (const x of [0, 10, 20, 139, 149, 159]) edge += g[y * 160 + x];
+  const pillarbox = edge / (90 * 6) < 14;
   const out = vpath(slug, "output", "thumbnail.jpg");
   const p = JSON.parse(props(slug).slice("--props=".length));
   remotion([
     "still", "Thumbnail", out,
-    `--props=${JSON.stringify({ ...p, image: webPath(img), title, sub: opt("sub"), side: opt("side") === "right" ? "right" : "left", logo: logo ? webPath(logo) : undefined })}`,
+    `--props=${JSON.stringify({ ...p, image: webPath(img), title, sub: opt("sub"), side: opt("side") === "right" ? "right" : "left", pillarbox, logo: logo ? webPath(logo) : undefined })}`,
     "--image-format=jpeg", "--jpeg-quality=92", "--log=error",
   ]);
   console.log(`✓ media/videos/${slug}/output/thumbnail.jpg  (1280×720 — YouTube-এ সরাসরি আপলোড)`);

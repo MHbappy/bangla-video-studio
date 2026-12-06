@@ -15,10 +15,10 @@
 | ৬ রিভিউ | ব্যবহারকারী | `npm run studio -- <slug>` (Claude এক শটের ছবি দেখে: `npm run frame -- <slug> --shot N [--format shorts\|feed]`) |
 | ৭ রেন্ডার | কমান্ড | `npm run render -- <slug> [--format main\|shorts\|feed\|graphics\|all — কয়েকটা: `main,feed`] [--from s --to s] [--fast]` |
 | ৮ থাম্বনেইল | Claude | `npm run thumbs -- <slug>` → ফ্রেম বেছে `--pick N --title "…"` (Skill **bangla-video-edit-plan**) |
-| ৯ Facebook ক্যাপশন | Claude | `output/facebook.txt` — হুক, ডিটেইলস, দাম, অর্ডারের উপায়, হ্যাশট্যাগ; তথ্য শুধু লেখা/notes/brand.json থেকে (Skill **bangla-video-edit-plan**) |
+| ৯ Facebook ক্যাপশন (ধাপ ৩-এর সাথেই, নিজে থেকে) | Claude | `output/facebook.txt` — হুক, ডিটেইলস, দাম, অর্ডারের উপায়, হ্যাশট্যাগ; তথ্য শুধু লেখা/notes/brand.json থেকে (Skill **bangla-video-edit-plan**) |
 
 ব্যবহারকারীর স্থায়ী পছন্দ (আগে-এডিট করা ফুটেজ, গ্রাফিক্স শুধু দাম আর timer-এ, zoom/punch নেই, মিউজিক শোনা যাবে, শুধু Shorts) — Skill **bangla-video-edit-plan**-এর "standing preferences"; না বললেও মানবে। রেন্ডারের ঠিক আগে সবসময় `npm run plan` (ব্র্যান্ড/ফোন বদল তখনই ঢোকে)।
-"নতুন ভিডিও প্রসেস করো" → ১–৫ নিজে চালাবে (লেখা না থাকলে ব্যবহারকারীর কাছে SRT/VTT চাইবে), তারপর রিভিউয়ের জন্য থামবে। রেন্ডার দীর্ঘ — চালানোর আগে জানাবে।
+"নতুন ভিডিও প্রসেস করো" → ১–৫ নিজে চালাবে, আর ক্যাপশন (ধাপ ৩) হলেই সাথে ধাপ ৯-এর `output/facebook.txt`ও বানাবে — লেখা বদলালে আবার (লেখা না থাকলে ব্যবহারকারীর কাছে SRT/VTT চাইবে), তারপর রিভিউয়ের জন্য থামবে। রেন্ডার দীর্ঘ — চালানোর আগে জানাবে।
 নতুন মোশন scene → Skill **remotion-scene-builder**।
 
 **রিসোর্স ম্যানেজার** (`npm run ui`, `scripts/ui.ts` + `ui/index.html`): ব্যবহারকারী ব্রাউজার থেকে ব্র্যান্ড তথ্য, লোগো/QR, মিউজিক, B-roll, নতুন ফুটেজ আর তার লেখা (SRT/VTT) দেন — সব ঠিক ফোল্ডারেই যায়। প্রতি ভিডিওর `notes.md` = ব্যবহারকারীর নির্দেশনা (বিষয়, নাম, দাম, কোথায় কী) — ধাপ ২ আর ৪-এ পড়বে। "<slug> প্রসেস করো" বললে `work/raw.json` থাকলে ধাপ ২ থেকে শুরু।

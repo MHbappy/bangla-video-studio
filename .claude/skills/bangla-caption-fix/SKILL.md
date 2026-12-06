@@ -15,7 +15,7 @@ Turn a Bangla subtitle text (the user's own SRT/VTT, often exported from an auto
 3. If the user gave a topic, product names or a word list, treat it as glossary.
 
 ## Output
-- Project: write `media/videos/<slug>/transcript.json` — **same structure, same ids, same startMs/endMs, same order, same count** — then run `npm run finalize -- <slug>` and report its result.
+- Project: write `media/videos/<slug>/transcript.json` — **same structure, same ids, same startMs/endMs, same order, same count** — then run `npm run finalize -- <slug>` and report its result. **Then, always and without being asked, write the Facebook post caption `output/facebook.txt`** from the corrected transcript, following the "Facebook post caption" section of `.claude/skills/bangla-video-edit-plan/SKILL.md` (the user wants it every time captions are made; rewrite it whenever the transcript changes).
 - Standalone: return the corrected file in the original format.
 
 ## Rules
@@ -46,4 +46,5 @@ Work in batches of about 80 segments and keep the topic and terms consistent acr
 2. Uncertain ids with timestamps, so the user can listen to them.
 3. **New technical terms** not yet in `glossary.txt`, in the format `সঠিক রূপ  ←  লেখায় যা এসেছিল`. Offer to add them. Add them only if the user agrees.
 4. Ids of segments emptied as hallucinations.
-5. Next step: `npm run finalize -- <slug>`, then "edit plan বানাও".
+5. The Facebook caption you wrote: its hook line and any contact detail missing from `brand.json`.
+6. Next step: "edit plan বানাও".
